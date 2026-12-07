@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>R06 Lms Mobile</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>r06_lms_mobile</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(FLUTTER_BUILD_NAME)</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>$(FLUTTER_BUILD_NUMBER)</string>
+
+	<!-- ══════════════════════════════════════════════════════════════ -->
+	<!--  Permission usage descriptions (required by iOS or the app    -->
+	<!--  will crash at runtime when the API is first accessed)        -->
+	<!-- ══════════════════════════════════════════════════════════════ -->
+
+	<!-- Camera — used by the Face Attendance screen (period punch-in) -->
+	<key>NSCameraUsageDescription</key>
+	<string>Used to take your selfie when marking your attendance.</string>
+
+	<!-- Location — used when the teacher punches in for the day or a
+	     period. The server verifies the punch is inside the campus
+	     radius, so we need a precise fix at the moment of punch-in. -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Your location is used to verify you are within the campus when punching in for attendance.</string>
+
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Your location is used to verify you are within the campus when punching in for attendance.</string>
+
+	<!-- Photo Library — used when picking KYC documents / profile
+	     photo and (on some iOS versions) saving a captured selfie. -->
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Used to let you pick photos for your profile and KYC documents.</string>
+
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Used to save attendance selfies to your photo library.</string>
+
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIMainStoryboardFile</key>
+	<string>Main</string>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
+</dict>
+</plist>

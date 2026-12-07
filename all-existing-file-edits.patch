@@ -1,0 +1,141 @@
+diff -ru orig/backend/server.js new/backend/server.js
+--- orig/backend/server.js	2026-12-03 10:43:42.735963295 +0000
++++ new/backend/server.js	2026-12-03 10:43:42.755375956 +0000
+@@ -42,6 +42,7 @@
+ import teacherDashboardRoutes from "./routes/teacherDashboardRoutes.js";
+ import studentRemarkRoutes from "./routes/studentRemarkRoutes.js";
+ import { liveBroadcastMiddleware } from "./utils/liveEvents.js";
++import crmRoutes, { crmPublicRouter } from "./routes/crmRoutes.js";
+ 
+ connectDB();
+ 
+@@ -110,6 +111,8 @@
+ app.use("/api/campus-posts", campusPostRoutes);
+ app.use("/api/teacher-dashboard", teacherDashboardRoutes);
+ app.use("/api/student-remarks", studentRemarkRoutes);
++app.use("/api/crm/public", crmPublicRouter);
++app.use("/api/crm", crmRoutes);
+ 
+ app.get("/", (req, res) => {
+   res.send("R06 Aerotech backend is running");
+diff -ru orig/frontend/android/app/src/main/AndroidManifest.xml new/frontend/android/app/src/main/AndroidManifest.xml
+--- orig/frontend/android/app/src/main/AndroidManifest.xml	2026-12-03 10:43:42.390031736 +0000
++++ new/frontend/android/app/src/main/AndroidManifest.xml	2026-12-03 10:43:42.755294849 +0000
+@@ -1,6 +1,7 @@
+ <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+     <uses-permission android:name="android.permission.INTERNET"/>
+     <uses-permission android:name="android.permission.CAMERA"/>
++    <uses-permission android:name="android.permission.CALL_PHONE"/>
+     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+ 
+     <!-- ── NEW: GPS for attendance punch-in ── -->
+@@ -62,6 +63,14 @@
+ 
+     <queries>
+         <intent>
++            <action android:name="android.intent.action.DIAL"/>
++            <data android:scheme="tel"/>
++        </intent>
++        <intent>
++            <action android:name="android.intent.action.VIEW"/>
++            <data android:scheme="https"/>
++        </intent>
++        <intent>
+             <action android:name="android.intent.action.VIEW"/>
+             <data android:scheme="https"/>
+         </intent>
+diff -ru orig/frontend/lib/main.dart new/frontend/lib/main.dart
+--- orig/frontend/lib/main.dart	2026-12-03 10:43:42.285971549 +0000
++++ new/frontend/lib/main.dart	2026-12-03 10:43:42.754887338 +0000
+@@ -8,6 +8,8 @@
+ import 'services/api_client.dart';
+ import 'shell/portal_shell.dart';
+ import 'services/push_service.dart';
++import 'state/crm_session.dart';
++import 'screens/crm/crm_shell.dart';
+ 
+ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+ 
+@@ -79,7 +81,16 @@
+         }
+         final role = appRoleFromString(auth.role);
+         if (auth.isLoggedIn && role != null) return PortalShell(role: role);
+-        return const LandingScreen();
++        // CRM staff who signed in with the CRM login (separate from the LMS session)
++        return FutureBuilder<void>(
++          future: CrmSession.instance.restore(),
++          builder: (context, crm) {
++            if (crm.connectionState != ConnectionState.done) {
++              return const Scaffold(body: Center(child: CircularProgressIndicator()));
++            }
++            return CrmSession.instance.active ? const CrmShell() : const LandingScreen();
++          },
++        );
+       },
+     );
+   }
+diff -ru orig/frontend/lib/screens/auth/landing_screen.dart new/frontend/lib/screens/auth/landing_screen.dart
+--- orig/frontend/lib/screens/auth/landing_screen.dart	2026-12-03 10:43:42.281427056 +0000
++++ new/frontend/lib/screens/auth/landing_screen.dart	2026-12-03 10:43:42.754778463 +0000
+@@ -2,6 +2,7 @@
+ import '../../theme/app_colors.dart';
+ import '../../theme/app_theme.dart';
+ import 'login_screen.dart';
++import '../crm/crm_login_screen.dart';
+ 
+ class LandingScreen extends StatelessWidget {
+   const LandingScreen({super.key});
+@@ -46,6 +47,20 @@
+                       style: AppTheme.body(size: 14.5, weight: FontWeight.w700, color: AppTheme.onGold)),
+                 ),
+               ),
++              const SizedBox(height: 12),
++              SizedBox(
++                width: double.infinity,
++                child: OutlinedButton(
++                  style: OutlinedButton.styleFrom(
++                    foregroundColor: AppColors.gold300,
++                    side: BorderSide(color: AppColors.gold300.withOpacity(0.5)),
++                    padding: const EdgeInsets.symmetric(vertical: 15),
++                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRadiusMd)),
++                  ),
++                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CrmLoginScreen())),
++                  child: Text('CRM Staff Login', style: AppTheme.body(size: 14, weight: FontWeight.w700, color: AppColors.gold300)),
++                ),
++              ),
+               const SizedBox(height: 28),
+               Text('',
+                   style: AppTheme.body(size: 11, color: AppColors.mist400)),
+diff -ru orig/frontend/lib/shell/portal_shell.dart new/frontend/lib/shell/portal_shell.dart
+--- orig/frontend/lib/shell/portal_shell.dart	2026-12-03 10:43:42.290104157 +0000
++++ new/frontend/lib/shell/portal_shell.dart	2026-12-03 10:43:42.755053106 +0000
+@@ -50,6 +50,7 @@
+ import '../screens/student/student_profile_fees_screens.dart';
+ import '../screens/shared/leave_screens.dart';
+ import '../screens/shared/notifications_screen.dart';
++import '../screens/crm/crm_shell.dart';
+ 
+ class PortalShell extends StatefulWidget {
+   final AppRole role;
+@@ -202,6 +203,9 @@
+             NavItem('Newsletter & Placements', Icons.campaign_rounded, (_) => const CampusPostsManageScreen(isMaster: true)),
+             NavItem('Document Management', Icons.folder_shared_rounded, (_) => const MasterDocuments()),
+           ]),
++          NavGroup('CRM', [
++            NavItem('CRM Portal', Icons.support_agent_rounded, (_) => CrmLauncher(displayName: auth.user?['name']?.toString() ?? 'Master Admin')),
++          ]),
+           NavGroup('System', [
+             NavItem('Approvals', Icons.fact_check_rounded, (_) => const MasterApprovalsScreen()),
+             NavItem('Leave Approvals', Icons.event_available_rounded, (_) => const LeaveApprovalsScreen()),
+diff -ru orig/frontend/pubspec.yaml new/frontend/pubspec.yaml
+--- orig/frontend/pubspec.yaml	2026-12-03 10:43:42.383963283 +0000
++++ new/frontend/pubspec.yaml	2026-12-03 10:43:42.755140910 +0000
+@@ -32,6 +32,8 @@
+   permission_handler: ^11.3.0 # runtime permission prompts (location/camera)
+   file_picker: ^8.0.6         # KYC document upload (PDF/images)
+   url_launcher: ^6.3.0        # open uploaded materials / KYC documents
++  flutter_phone_direct_caller: ^2.1.1  # CRM: place calls from inside the app
++  lucide_icons: ^0.257.0      # CRM icons (same family as the web CRM)
+   video_player: ^2.8.6        # in-app protected video player (watch-progress saving)
+   pdf: ^3.11.1                # resume PDF export
+   printing: ^5.13.1           # share/save the generated PDF

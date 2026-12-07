@@ -1,0 +1,30 @@
+
+# Node.js
+backend/node_modules/
+
+# Environment secrets
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+
+# Flutter generated files
+frontend/.dart_tool/
+frontend/build/
+frontend/.flutter-plugins
+frontend/.flutter-plugins-dependencies
+
+# Flutter logs
+frontend/*.log
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Temporary files
+/nul
+
+# Large backup ZIP
+/backend(crm07-12-2026).zip

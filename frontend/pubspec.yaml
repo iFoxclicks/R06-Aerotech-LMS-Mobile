@@ -1,0 +1,86 @@
+name: r06_lms_mobile
+description: R06 Aerotech LMS & College Administration — Mobile App (Frontend UI only, dummy navigation)
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'          # bumped from 3.3.0 → 3.4.0 for share_plus 10.x
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # UI / Helpers
+  cupertino_icons: ^1.0.6
+  fl_chart: ^0.68.0
+  intl: ^0.19.0
+  http: ^1.2.0
+  http_parser: ^4.0.2
+
+  # Authentication & state
+  provider: ^6.1.1
+  flutter_secure_storage: ^9.0.0
+  qr_flutter: ^4.1.0
+
+  # Camera / media (existing)
+  image_picker: ^1.1.2
+  image: ^4.2.0
+  camera: ^0.11.0+2
+  google_mlkit_face_detection: ^0.11.0  # on-device face check before punching
+  cross_file: ^0.3.4+2
+
+  # ── Required for attendance flow & KYC ──
+  location: ^7.0.0            # Android one-tap 'Turn on device location' popup
+  geolocator: ^13.0.1         # GPS for punch-in (day + period)
+  permission_handler: ^11.3.0 # runtime permission prompts (location/camera)
+  file_picker: ^8.0.6         # KYC document upload (PDF/images)
+  url_launcher: ^6.3.0        # open uploaded materials / KYC documents
+  flutter_phone_direct_caller: ^2.1.1  # CRM: place calls from inside the app
+  video_player: ^2.8.6        # in-app protected video player (watch-progress saving)
+  pdf: ^3.11.1                # resume PDF export
+  printing: ^5.13.1           # share/save the generated PDF
+
+  # ── Required for CSV export (student statistics) ──
+  path_provider: ^2.1.4       # write CSV to the temp directory
+  share_plus: ^10.0.2         # open the native share sheet for the CSV file
+  universal_html: ^2.2.4      # web file download support
+  excel: ^4.0.6               # .xlsx export (attendance reports)
+
+  # ── Push notifications (swipe-down tray) ──
+  firebase_core: ^3.6.0
+  firebase_messaging: ^15.1.3
+  flutter_local_notifications: ^17.2.3
+  lucide_icons_flutter: 4.0.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.0
+
+dependency_overrides:
+  archive: ^4.5.2
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/r06_logo.png
+  fonts:
+    - family: SpaceGrotesk
+      fonts:
+        - asset: assets/fonts/SpaceGrotesk-Regular.ttf
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Variable.ttf
+    - family: IBMPlexMono
+      fonts:
+        - asset: assets/fonts/IBMPlexMono-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/IBMPlexMono-SemiBold.ttf
+          weight: 600
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/app-icon.png"   # the full-bleed 1024×1024 PNG
+  remove_alpha_ios: true
